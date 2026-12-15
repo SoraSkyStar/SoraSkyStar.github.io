@@ -44,7 +44,7 @@ const partActColumns = [
   { header: "MQ Trx", key: "mqTrx", width: 20 },
   { header: "Part", key: "part", width: 25 },
   { header: "Description", key: "description", width: 30 },
-  { header: "Qty", key: "qty", width: 8 },
+  { header: "Fill Qty", key: "qty", width: 8 },
   { header: "Unit", key: "unit", width: 8 },
   { header: "Avail Status", key: "availStatus", width: 8 },
 ];
