@@ -1,5 +1,7 @@
 const dropZone = document.getElementById("drop-zone");
-const listFiles = document.getElementById("files-list");
+const filenameDisplay = document.getElementById("files-display");
+const partActTable = document.getElementById("part-activity-table");
+const allTaskTable = document.getElementById("all-task-table");
 
 dropZone.addEventListener("drop", dropHandler);
 
@@ -63,11 +65,20 @@ window.addEventListener("dragover", (e) => {
   e.preventDefault();
 });
 
-function displayFilesList(files) {
-  listFiles.innerText = "";
+function clearFilenameDisplay() {
+  filenameDisplay.innerHTML = "";
+}
+
+function updateFilenameDisplay(files) {
   for (const file of files) {
-    listFiles.innerText += `${file.name}\n`;
+    filenameDisplay.innerHTML += `<div id=${getHash(file.name)}>${file.name}\n`;
   }
+}
+
+function setStatus(elementID, status) {
+  // status : pass, error
+  const element = document.getElementById(elementID);
+  element.classList.add(status);
 }
 
 async function dropHandler(ev) {
@@ -75,12 +86,15 @@ async function dropHandler(ev) {
   const files = [...ev.dataTransfer.items]
     .map((item) => item.getAsFile())
     .filter((file) => file.name.includes(".xlsx"));
-  displayFilesList(files);
+
+  clearFilenameDisplay();
+  updateFilenameDisplay(files);
 
   const fileCatalog = [
     ["All Tasks", allTaskColumns],
     ["Part Activity", partActColumns],
   ];
+
   for (const fileType of fileCatalog) {
     const rows = await filterAndMergeRows(
       classfyFiles(files, fileType[0]),
@@ -91,6 +105,18 @@ async function dropHandler(ev) {
     }
   }
 }
+
+const getHash = (string) => {
+  // Source - https://stackoverflow.com/a/7616484
+  // Posted by esmiralha, modified by community. See post 'Timeline' for change history
+  // Retrieved 2026-11-30, License - CC BY-SA 4.0
+  let hash = 0;
+  for (const char of string) {
+    hash = (hash << 5) - hash + char.charCodeAt(0);
+    hash |= 0; // Constrain to 32bit integer
+  }
+  return hash;
+};
 
 function classfyFiles(files, filename) {
   console.log(`Select filename contain ${filename}`);
@@ -109,6 +135,7 @@ async function filterAndMergeRows(files, columns) {
 
   for (const file of files) {
     console.log(`Trying to open ${file.name}.`);
+    document.getElementById(getHash(file.name)).classList = "fail";
 
     const buffer = await file.arrayBuffer();
 
@@ -119,27 +146,29 @@ async function filterAndMergeRows(files, columns) {
 
     console.log(`Open ${file.name}, ${ws.name}, ${ws.actualRowCount}.`);
     // 先取得每個標題的位子
-    
-    if (ws.actualRowCount <= 1){
+
+    if (ws.actualRowCount <= 1) {
       continue;
     }
 
     const titleRow = ws.getRow(1);
-    
+
     const titleIndex = columns.map((column) => [
       column.key,
-      titleRow.values.indexOf(column.header)
+      titleRow.values.indexOf(column.header),
     ]);
 
-    for ( let rowNum = 2; rowNum <= ws.actualRowCount; rowNum++ ){
+    // rowNum starts at 2 to skip title row
+    for (let rowNum = 2; rowNum <= ws.actualRowCount; rowNum++) {
       const row = ws.getRow(rowNum);
       const newRow = {};
       console.log(`第 ${rowNum} 列:`, row.values);
       titleIndex.forEach(([key, index]) => {
-        newRow[key] = (index !== -1 ? row.values[index] : null);
+        newRow[key] = index !== -1 ? row.values[index] : null;
       });
       rows.push(newRow);
     }
+    document.getElementById(getHash(file.name)).classList = "success";
     rows.push({}); // 隔開工包
   }
   rows.pop();
@@ -149,14 +178,14 @@ async function filterAndMergeRows(files, columns) {
 async function writeRow2File(filename, wbname, titleFormat, rows) {
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet(wbname, {
-    views:[{state:'frozen', ySplit: 1}]
+    views: [{ state: "frozen", ySplit: 1 }],
   });
 
   ws.columns = titleFormat;
 
   rows.forEach((row) => {
     ws.addRow(row);
-  })
+  });
 
   const today = new Date();
   filename = `${filename}_${monthName[today.getMonth()]}-${today.getDate()}-${today.getFullYear()}`;
@@ -180,3 +209,11 @@ async function writeRow2File(filename, wbname, titleFormat, rows) {
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+// function updateTable(table, title, content){
+
+// }
+
+// function clearTable(table){
+//   table.getElementsByClassName("table-container")[0],innerHTML = "";
+// }

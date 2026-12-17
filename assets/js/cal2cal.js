@@ -40,10 +40,10 @@ window.addEventListener("dragover", (e) => {
   e.preventDefault();
 });
 
-function displayFilesList(files) {
-  listFiles.innerText = "";
+function addFilename2Display(files) {
+  filenameDisplay.innerText = "";
   for (const file of files) {
-    listFiles.innerText += `${file.name}\n`;
+    filenameDisplay.innerText += `${file.name}\n`;
   }
 }
 
