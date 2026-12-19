@@ -256,7 +256,7 @@ async function exportToExcel(fileName, sheetName, columns, rows) {
   link.href = url;
   link.download = outputName;
   document.body.appendChild(link);
-  // link.click();
+  link.click();
   link.remove();
   URL.revokeObjectURL(url);
 }
