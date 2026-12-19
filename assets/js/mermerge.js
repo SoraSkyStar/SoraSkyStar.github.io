@@ -25,24 +25,24 @@ const monthName = [
 ];
 
 const allTaskColumns = [
-  { header: "Pkg ID", key: "pkgID", width: 20 },
+  { header: "Pkg ID", key: "pkgID", width: 25 },
   { header: "Pkg Serial", key: "pkgSerial", width: 10 },
   { header: "Pkg Task Type", key: "pkgTaskType", width: 12 },
   { header: "Task ID", key: "taskID", width: 23 },
   { header: "Proc Rev", key: "procRev", width: 8 },
   { header: "WO", key: "wo", width: 10 },
   { header: "WO Task", key: "woTask", width: 8 },
-  { header: "Task Title", key: "taskTitle", width: 65 },
+  { header: "Task Title", key: "taskTitle", width: 68 },
   { header: "Pkg Task Status", key: "pkgTaskStatus", width: 12 },
 ];
 
 const partActColumns = [
-  { header: "Package", key: "package", width: 20 },
+  { header: "Package", key: "package", width: 25 },
   { header: "Model", key: "model", width: 10 },
   { header: "Type", key: "type", width: 5 },
   { header: "Work Order", key: "workOrder", width: 10 },
   { header: "WO Task", key: "woTask", width: 8 },
-  { header: "Task Title", key: "taskTitle", width: 65 },
+  { header: "Task Title", key: "taskTitle", width: 68 },
   { header: "MQ Trx", key: "mqTrx", width: 20 },
   { header: "Part", key: "part", width: 25 },
   { header: "Description", key: "description", width: 30 },
